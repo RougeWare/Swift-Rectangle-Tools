@@ -94,7 +94,11 @@ public extension Collection2D
           Self: CartesianMeasurable
 {
     
-    var startIndex: Index { Index(x: minX, y: minY) }
+    var startIndex: Index {
+        let start = Index(x: minX, y: minY)
+        return start.x == maxX || start.y == maxY ? endIndex : start
+    }
+
     var endIndex: Index { Index(x: maxX, y: maxY) }
     var lastValidIndex: Index { Index(x: maxX - 1, y: maxY - 1) }
     
@@ -135,6 +139,14 @@ public extension Collection2D
 public extension Collection2D where Element == Index {
     func map2D<ElementOfResult>(_ transformer: (Element) throws -> ElementOfResult) rethrows -> [[ElementOfResult]] {
         let startIndex = self.startIndex
+        if startIndex == endIndex {
+            // A zero-width grid still has one empty row per scanline.
+            guard let bounds = self as? any CartesianMeasurable,
+                  let minY = bounds.minY as? Length,
+                  let maxY = bounds.maxY as? Length else { return [] }
+            return (minY ..< maxY).map { _ in [] }
+        }
+
         let lastValidIndex = self.lastValidIndex
         
         return try (startIndex.y ... lastValidIndex.y).map { y in
