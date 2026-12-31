@@ -164,7 +164,14 @@ extension BinaryIntegerSize: Collection
         Length: BinaryInteger,
         Length.Stride: SignedInteger
 {
-    // Empty on-purpose; All witnesses synthesized
+    @inlinable
+    public var count: Int {
+        // With just one zero dimension, the start and end indices can still differ.
+        if (width == 0) != (height == 0) {
+            return distance(from: startIndex, to: endIndex)
+        }
+        return Int(width.magnitude) * Int(height.magnitude)
+    }
 }
 
 
@@ -197,7 +204,17 @@ extension BinaryIntegerRectangle: Collection
         Length: BinaryInteger,
         Length.Stride: SignedInteger
 {
-    // Empty on-purpose; All witnesses synthesized
+    @inlinable
+    public var count: Int {
+        // Keep the same checked bounds as iteration. A single zero dimension
+        // needs the rectangle's own indices, which depend on its origin.
+        let zeroWidth = origin.x + size.width == origin.x
+        let zeroHeight = origin.y + size.height == origin.y
+        if zeroWidth != zeroHeight {
+            return distance(from: startIndex, to: endIndex)
+        }
+        return size.count
+    }
 }
 
 
