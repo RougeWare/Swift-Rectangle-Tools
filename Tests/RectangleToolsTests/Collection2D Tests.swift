@@ -72,8 +72,34 @@ final class Collection2DTests: XCTestCase {
     }
     
     
+    func testEmptyGridIteration() {
+        func check<Grid: Collection2D>(_ grid: Grid) {
+            XCTAssertEqual(grid.startIndex, grid.endIndex)
+            XCTAssertEqual(grid.count, 0)
+            XCTAssertTrue(Array(grid).isEmpty)
+        }
+
+        check(IntSize(width: 0, height: 3))
+        check(IntSize(width: 3, height: 0))
+        check(UIntRect(x: 4, y: 5, width: 0, height: 3))
+        check(IntRect(x: -2, y: 5, width: 3, height: 0))
+        check(UIntSize(width: 0, height: 3))
+        check(UIntSize(width: 3, height: 0))
+    }
+
+
+    func testEmptyGridMap2D() {
+        XCTAssertEqual(UIntSize(width: 0, height: 3).map2D { $0.x }, [[], [], []])
+        XCTAssertEqual(IntSize(width: 3, height: 0).map2D { $0.y }, [])
+        XCTAssertEqual(UIntSize.zero.map2D { $0.x }, [])
+        XCTAssertEqual(IntRect(x: -2, y: 5, width: 0, height: 2).map2D { $0.x }, [[], []])
+    }
+
+
     static let allTests = [
         ("testUIntSize", testUIntSize),
         ("testUIntRect", testUIntRect),
+        ("testEmptyGridIteration", testEmptyGridIteration),
+        ("testEmptyGridMap2D", testEmptyGridMap2D),
     ]
 }
